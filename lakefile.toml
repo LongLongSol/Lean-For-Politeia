@@ -1,0 +1,6 @@
+name = "Politeia"
+version = "0.1.0"
+defaultTargets = ["Politeia"]
+
+[[lean_lib]]
+name = "Politeia"
