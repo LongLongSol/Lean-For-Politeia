@@ -11,3 +11,4 @@ import Politeia.Book05.ThreeWaves
 import Politeia.Book05.KnowledgeAndOpinion
 import Politeia.Book06.PhilosopherAndShip
 import Politeia.Book06.SunAndDividedLine
+import Politeia.Book08.DecayAndRegimes

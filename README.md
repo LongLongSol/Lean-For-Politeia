@@ -33,6 +33,9 @@
 - **第六卷（484a–511e）**：哲学家本性、船喻、善的理型与线段比喻
   - 代码：[PhilosopherAndShip.lean](Politeia/Book06/PhilosopherAndShip.lean)、[SunAndDividedLine.lean](Politeia/Book06/SunAndDividedLine.lean)
   - 笔记：[Notes/Book06.md](Notes/Book06.md)
+- **第八卷（543a–569c）**：结婚数必然衰败与五种政体退化链
+  - 代码：[DecayAndRegimes.lean](Politeia/Book08/DecayAndRegimes.lean)
+  - 笔记：[Notes/Book08.md](Notes/Book08.md)
 
 ## 构建与核验
 
