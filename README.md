@@ -11,15 +11,23 @@
 3. 为通过 Lean 类型检查而显式标出的隐含假设
 4. 形式化定理证明，以及去掉隐含假设后的有限反模型（反证该假设不可省略）
 
-## 当前进度
+所有模块均不使用全局 `axiom`、不使用 `sorry`，仅依赖 Lean 4 核心库（不引入 Mathlib）。
 
-- 第一卷（338c–354a）：苏格拉底与色拉叙马霍斯三幕交锋
-  - 形式化代码：[Politeia/Book01/Thrasymachus.lean](Politeia/Book01/Thrasymachus.lean)
-  - 拆解笔记：[Notes/Book01-Thrasymachus.md](Notes/Book01-Thrasymachus.md)
+## 当前进度（第一至三卷完结）
+
+- **第一卷（331c–354a）**：克法洛斯、玻勒马霍斯与色拉叙马霍斯完整交锋
+  - 代码：[CephalusPolemarchus.lean](Politeia/Book01/CephalusPolemarchus.lean)、[Thrasymachus.lean](Politeia/Book01/Thrasymachus.lean)、[PleonexiaAndRobbers.lean](Politeia/Book01/PleonexiaAndRobbers.lean)
+  - 笔记：[Notes/Book01.md](Notes/Book01.md)
+- **第二卷（357a–383c）**：格劳孔的挑战、城邦起源与神学审查
+  - 代码：[GlauconChallenge.lean](Politeia/Book02/GlauconChallenge.lean)、[CityAndTheology.lean](Politeia/Book02/CityAndTheology.lean)
+  - 笔记：[Notes/Book02.md](Notes/Book02.md)
+- **第三卷（386a–417b）**：诗歌审查、模仿禁令、高贵谎言与护卫者公产制
+  - 代码：[MimesisAndCensorship.lean](Politeia/Book03/MimesisAndCensorship.lean)、[NobleLieAndGuardians.lean](Politeia/Book03/NobleLieAndGuardians.lean)
+  - 笔记：[Notes/Book03.md](Notes/Book03.md)
 
 ## 构建与核验
 
-本仓库仅依赖 Lean 4 核心库（不引入 Mathlib），工具链锁定在 `lean-toolchain`（`leanprover/lean4:v4.37.0`）：
+工具链锁定在 `lean-toolchain`（`leanprover/lean4:v4.37.0`）：
 
 ```bash
 lake build

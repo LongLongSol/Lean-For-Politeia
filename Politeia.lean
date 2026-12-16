@@ -1,1 +1,7 @@
+import Politeia.Book01.CephalusPolemarchus
 import Politeia.Book01.Thrasymachus
+import Politeia.Book01.PleonexiaAndRobbers
+import Politeia.Book02.GlauconChallenge
+import Politeia.Book02.CityAndTheology
+import Politeia.Book03.MimesisAndCensorship
+import Politeia.Book03.NobleLieAndGuardians
