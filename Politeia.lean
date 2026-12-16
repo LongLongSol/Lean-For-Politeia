@@ -9,3 +9,5 @@ import Politeia.Book04.FourVirtues
 import Politeia.Book04.TripartiteSoul
 import Politeia.Book05.ThreeWaves
 import Politeia.Book05.KnowledgeAndOpinion
+import Politeia.Book06.PhilosopherAndShip
+import Politeia.Book06.SunAndDividedLine
