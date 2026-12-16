@@ -1,0 +1,342 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont[Scale=0.86]{Consolas}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!65!black,
+  pdftitle={Lean For Politeia: Machine-Checked Rhetoric Distillation and Finite Counter-Model Analysis of Plato's Republic in Lean 4},
+  pdfauthor={Ants (LongLongSol)}
+}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords={namespace,end,section,structure,def,theorem,lemma,inductive,deriving,where,by,intro,exact,have,obtain,cases,match,with,refine,constructor,rfl,import,Prop,Type,True,False,Unit},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+  morestring=[b]"
+}
+
+\lstset{
+  language=Lean4,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!70!black}\bfseries,
+  commentstyle=\color{green!45!black}\itshape,
+  stringstyle=\color{red!60!black},
+  frame=single,
+  rulecolor=\color{black!25},
+  backgroundcolor=\color{black!3},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=0.6em,
+  xrightmargin=0.6em,
+  aboveskip=0.8em,
+  belowskip=0.8em
+}
+
+\newtheorem{principle}{Methodological Principle}
+
+\title{\textbf{Lean For \textit{Πολιτεία}: Machine-Checked Rhetoric Distillation and Finite Counter-Model Analysis of Plato's \textit{Republic} in Lean 4}}
+
+\author{
+  Ants (LongLongSol)\thanks{Repository: \url{https://github.com/LongLongSol/Lean-For-Politeia}. Formalization verified under Lean 4.37.0 (core library, zero Mathlib).}
+}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Interactive theorem provers such as Lean~4 are predominantly used to verify formalized mathematics and critical software. Applying them to non-axiomatic classical philosophy—and in particular to Plato's \textit{Republic} (\textit{Πολιτεία}), a ten-book dialogue woven from metaphor, irony, and dialectical persuasion—raises a distinct methodological challenge: a naive encoding either over-strengthens premises (begging the question on Plato's behalf) or collapses under rhetorical ambiguity. In this paper we introduce \textbf{Lean For \textit{Πολιτεία}}, the first end-to-end Lean~4 formalization covering all ten books of the \textit{Republic} (Stephanus 331c--621d) through \emph{rhetoric distillation}. Rather than declaring global axioms, we package every argument's explicitly stated commitments into typed \texttt{structure}s, isolate every unstated bridge or equivocation required by the Lean kernel as an explicit predicate, and prove \emph{both} forward derivability (with the bridge) and strict independence (via concrete finite counter-models without the bridge). Implemented solely in the Lean~4.37.0 core library without Mathlib, the corpus comprises 18 modules, 4,957 lines of Lean code, 173 kernel-checked theorems (167 purely constructive with zero axioms, 6 using only standard core axioms \texttt{propext} and \texttt{Classical.choice}, zero \texttt{sorryAx}, and zero custom global axioms), 47 tagged hidden assumptions, and 48 finite counter-models. Beyond confirming well-known scholarly critiques such as David Sachs's fallacy (Book~IV) and the \textit{εὖ ζῆν} equivocation (Book~I), our formalization mechanically exposes subtler dependencies—including an unstated uniqueness-of-the-best-state assumption in Book~II's divine immutability proof, the formal inconsistency of Book~VII's cave-return duty with immediate personal happiness maximization, and the structural relapse of Book~III's Noble Lie into Book~I's Thrasymacheanism whenever ruler benevolence is omitted.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Lean 4, Formal Philosophy, Plato's \textit{Republic}, Interactive Theorem Proving, Finite Counter-Models, Rhetoric Distillation, Equivocation Analysis.
+
+\tableofcontents
+\newpage
+
+% ==============================================================================
+\section{Introduction and Background}
+\label{sec:intro}
+% ==============================================================================
+
+Interactive theorem provers (ITPs) such as Lean~4~\cite{demoura2021lean4}, Coq, and Isabelle/HOL enforce the de Bruijn criterion: every step of a proof is checked by a small, auditable logical kernel. In mathematics, this discipline eliminates subtle gaps in complex derivations. In classical philosophy, however, the primary value of a proof assistant is not to certify that an ancient author was ``right,'' but to act as an incorruptible logical X-ray.
+
+Plato's \textit{Republic} (\textit{Πολιτεία}, c.~375~BCE)~\cite{plato_republic_grube_reeve} is a particularly compelling stress test for formal philosophy. Unlike Euclid's \textit{Elements} or Spinoza's \textit{Ethics} (\textit{more geometrico}), the \textit{Republic} does not present definitions, axioms, and propositions in deductive order. Instead, it unfolds across ten books of dramatic dialogue in which Socrates interrogates interlocutors (Cephalus, Polemarchus, Thrasymachus, Glaucon, and Adeimantus) using craft analogies, allegories (Sun, Divided Line, Cave), myths (Ring of Gyges, Myth of the Metals, Myth of Er), and shifts in ordinary Greek vocabulary. Precisely because rhetoric and inference are tightly braided, readers have debated for over two millennia which transitions in the \textit{Republic} are genuinely valid deductions, which rely on unstated empirical or metaphysical premises, and which turn on equivocations.
+
+This paper presents \textbf{Lean For \textit{Πολιτεία}}, a complete, machine-checked Lean~4 formalization of the central arguments across all ten books of the \textit{Republic} (Stephanus 331c--621d). Our central thesis is that \emph{rhetoric distillation}—stripping literary embellishment to expose explicit premises, kernel-forced hidden assumptions, and finite counter-models—turns a proof assistant into a rigorous instrument for philosophical exegesis.
+
+\subsection{Contributions}
+
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{End-to-end formal corpus (Books I--X):} 18 Lean~4 modules totaling 4,957 lines of code and 173 kernel-checked theorems covering every major argument from Cephalus's definition of justice (331c) to the Myth of Er (621d), paired with ten authoritative per-book distillation notes.
+  \item \textbf{Zero-axiom bidirectional methodology:} By encoding stated premises inside Lean \texttt{structure}s rather than global \texttt{axiom}s, we prove both forward sufficiency (granting the hidden bridge yields the textual conclusion) and semantic independence (48 concrete finite counter-models falsifying the hidden bridge and conclusion while satisfying all stated premises).
+  \item \textbf{Lightweight, reproducible verification:} Built purely on the Lean~4.37.0 core library without Mathlib, the full 41-job Lake build compiles in seconds under 500~MB RAM. An automated audit script (\texttt{scripts/audit\_axioms.py}) verifies that 167/173 theorems depend on zero axioms, 6/173 depend only on standard Lean core axioms (\texttt{propext}, \texttt{Classical.choice}), and zero theorems depend on \texttt{sorryAx} or custom axioms.
+  \item \textbf{Cross-book structural diagnostics:} Our formalization maps multi-book logical arcs—showing how Book~I's unchallenged \textit{εὖ ζῆν} equivocation sets up Book~II's reputation-stripped challenge and Book~IX's closure, how Book~III's Noble Lie risks collapsing back into Book~I's Thrasymacheanism, and how Book~IV's bidirectional Sachs gap interacts with Book~VII's cave-return tension.
+\end{enumerate}
+
+% ==============================================================================
+\section{Related Work and Literature Review}
+\label{sec:related}
+% ==============================================================================
+
+Our work sits at the intersection of computational metaphysics, Lean~4 formalization of philosophical and non-mathematical texts, and classical Platonic scholarship.
+
+\subsection{Automated and Interactive Theorem Proving in Philosophy}
+
+The modern wave of computational metaphysics was catalyzed by Benzm\"uller and Woltzenlogel Paleo~\cite{benzmuller2014godel,benzmuller2016inconsistency}, who encoded G\"odel's ontological argument in higher-order modal logic inside Isabelle/HOL and automated provers. Crucially, their mechanization did not merely verify Scott's emended proof; it discovered an unintended inconsistency in G\"odel's original manuscript axioms and exposed the modal collapse entailed by his definitions. This established the paradigm that proof assistants are most illuminating in philosophy when they surface hidden entailments and counter-models rather than rubber-stamping informal text.
+
+\subsection{Formalizing Philosophical Classics in Lean 4}
+
+Recently, Lean~4 has emerged as a preferred environment for formalizing classical philosophical works:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Spinoza's \textit{Ethics} (\texttt{spinoza-ethica-lean}):} Nakamura~\cite{nakamura2026spinoza} formalized Part~I of Spinoza's \textit{Ethics} in Lean~4 using typeclasses to distinguish Spinoza's stated axioms from Jonathan Bennett's~\cite{bennett1984spinoza} interpretive reconstructions and substantive Principle of Sufficient Reason (PSR) commitments. Combining Lean~4 with the Vampire automated prover, Nakamura and collaborators constructed kernel-checked finite counter-models settling a centuries-old debate over Proposition~V and Proposition~XIV.
+  \item \textbf{Greek Philosophy (\texttt{formal-logos}):} Brantner's \texttt{formal-logos} (\texttt{truth-core}) project~\cite{brantner2026formallogos} initiated an incremental Lean~4 corpus for Greek philosophical passages—starting with fragments of Plato's \textit{Timaeus} (28a--28c) and foundational commitments of Platonic Forms—emphasizing separation between source evidence, proposition identity, and proof verification.
+\end{itemize}
+
+Whereas Spinoza's \textit{Ethics} is natively axiomatic and \texttt{formal-logos} targets bounded fragments, \textbf{Lean For \textit{Πολιτεία}} tackles a complete, non-axiomatic ten-book dialogue, applying Nakamura's discipline of explicit assumption registries and finite counter-models across an entire classical treatise.
+
+\subsection{Non-Mathematical Formalization in Law and Policy}
+
+Outside philosophy, formal methods have increasingly been applied to natural-language normative texts. Catala~\cite{merigoux2021catala} translates statutory tax and welfare legislation into a literate, formally specified domain-specific language; AWS Cedar~\cite{cutler2024cedar} uses Lean~4 to verify soundness and safety properties of cloud authorization policies. Both lines of work confirm that the primary intellectual labor in formalizing non-mathematical texts lies in faithful conceptual modeling—separating the specification's explicit rules from unstated domain assumptions.
+
+\subsection{Classical Scholarship on the \textit{Republic}'s Logical Gaps}
+
+Our formalization engages directly with canonical analytical commentary on the \textit{Republic}, including Cross and Woozley~\cite{cross1964plato}, Vlastos~\cite{vlastos1971plato}, and Annas~\cite{annas1981introduction}. Specifically, we give machine-checked encodings and finite counter-models for several landmark debates:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{The \textit{εὖ ζῆν} equivocation (Book~I, 353e--354a):} noted widely by commentators~\cite{cross1964plato,annas1981introduction} as sliding between functioning ethically well and flourishing happily.
+  \item \textbf{Aristotle's critique of Book~V's family abolition:} Aristotle (\textit{Politics} II.3, 1261b--1262b)~\cite{aristotle_politics} argued that calling everyone ``mine'' dilutes genuine care like ``a drop of sweet wine in a great deal of water''—which we encode directly as \texttt{dilutedKinshipModel}.
+  \item \textbf{Sachs's Fallacy (Book~IV, 441d--444e):} David Sachs~\cite{sachs1963fallacy} famously argued that Plato shifts from ``vulgar justice'' (refraining from theft, betrayal, and temple robbery) to ``Platonic psychic justice'' (harmony of the tripartite soul) without proving they are coextensive. Our Book~IV module mechanically proves \emph{both} directions of this independence.
+\end{itemize}
+
+% ==============================================================================
+\section{Methodology: Zero-Axiom Rhetoric Distillation}
+\label{sec:method}
+% ==============================================================================
+
+Formalizing a literary dialogue in a dependent type theory risks two opposite failure modes: \emph{charitable over-axiomatization} (silently baking the conclusion into the premises) and \emph{pedantic under-encoding} (making every step fail for trivial syntactic reasons). To avoid both, we enforce four strict methodological principles across all 18 modules.
+
+\begin{principle}[No Global Axioms, No \texttt{sorry}]
+Every argument's explicit premises are packaged into a Lean \texttt{structure} parameterized by abstract domain types (e.g., \texttt{Action}, \texttt{Agent}, \texttt{Soul}, \texttt{State}). Declaring global \texttt{axiom}s is forbidden: it would pollute \texttt{\#print axioms} and make it impossible to exhibit counter-models inside the same module.
+\end{principle}
+
+\begin{principle}[Explicit Premise vs.\ Hidden Bridge Separation]
+Every field inside a base \texttt{structure} is tagged with its Stephanus page reference and \texttt{[EXPLICIT]}. Whenever Lean's kernel rejects a derivation from the base \texttt{structure} alone, the minimal missing premise is extracted as a standalone \texttt{Prop} definition tagged \texttt{[HIDDEN ASSUMPTION <Stephanus>]}.
+\end{principle}
+
+\begin{principle}[Bidirectional Verification via Finite Counter-Models]
+For each hidden bridge $H$ and textual conclusion $C$ over base structure $B$, we prove two theorems:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Forward Sufficiency:} $\forall (b : B),\; H(b) \to C(b)$.
+  \item \textbf{Semantic Independence:} we construct a concrete finite instance $m : B$ (over \texttt{Unit} or a small \texttt{inductive} type) and prove $\neg C(m)$ and $\neg H(m)$.
+\end{enumerate}
+\end{principle}
+
+\begin{principle}[Equivocation Detection via Distinct Predicates]
+When a Greek term shifts meaning mid-argument—such as \textit{βλάπτειν} (material loss vs.\ moral corruption in Book~I, 335c) or \textit{εὖ ζῆν} (ethical functioning vs.\ happiness in Book~I, 353e--354a)—we represent the two senses as distinct \texttt{Prop} fields. Lean's type system then refuses to conflate them unless an explicit bridge predicate is supplied.
+\end{principle}
+
+\subsection{Core-Library Architecture (Zero Mathlib)}
+
+All 18 modules compile strictly against the Lean~4.37.0 core library with zero external dependencies (\texttt{lakefile.toml} declares no Mathlib requirement). For philosophical logic and finite counter-model construction, core Lean provides inductive types, structures, dependent propositions, and decidable equality while keeping full-repository compilation under a few seconds and memory usage under 500~MB.
+
+\subsection{Illustrative Encodings}
+
+Listing~\ref{lst:euzen} illustrates Principle~4 on Book~I's closing \textit{Ergon} argument (352d--354a). Separating \texttt{LivesEthically} from \texttt{IsHappy} exposes \texttt{EuZenBridge}; omitting it admits a one-element counter-model (\texttt{sufferingJustManModel}) anticipating Glaucon's Book~II thought experiment.
+
+\begin{lstlisting}[caption={Book~I (352d--354a): Exposing the \textit{εὖ ζῆν} equivocation in \texttt{Politeia/Book01/Thrasymachus.lean}.},label={lst:euzen}]
+structure ErgonBase (Soul : Type) where
+  IsJust : Soul -> Prop
+  HasProperVirtue : Soul -> Prop
+  LivesEthically : Soul -> Prop
+  IsHappy : Soul -> Prop
+  virtue_enables_function : forall s, HasProperVirtue s -> LivesEthically s
+  justice_is_soul_virtue : forall s, IsJust s -> HasProperVirtue s
+
+def EuZenBridge {Soul : Type} (E : ErgonBase Soul) : Prop :=
+  forall s, E.LivesEthically s -> E.IsHappy s
+
+theorem stage3_socrates_with_bridge
+    {Soul : Type} (E : ErgonBase Soul) (hBridge : EuZenBridge E)
+    (s : Soul) (hJust : E.IsJust s) : E.IsHappy s :=
+  hBridge s (E.virtue_enables_function s (E.justice_is_soul_virtue s hJust))
+
+def sufferingJustManModel : ErgonBase Unit where
+  IsJust _ := True
+  HasProperVirtue _ := True
+  LivesEthically _ := True
+  IsHappy _ := False
+  virtue_enables_function _ _ := trivial
+  justice_is_soul_virtue _ _ := trivial
+
+theorem stage3_bridge_not_derivable : ~ EuZenBridge sufferingJustManModel := by
+  intro hBridge; exact hBridge () trivial
+\end{lstlisting}
+
+Listing~\ref{lst:immutability} shows an unexpected order-theoretic gap uncovered in Book~II's divine immutability proof (380d--381c). Socrates argues that because God is in the best state and will never willingly change to a worse state, God never changes state at all. Lean's kernel immediately reveals that this requires \texttt{UniqueBestState}: without uniqueness at the top of the value ordering, a two-state counter-model (\texttt{twoEquallyBestStatesModel}) permits God to transition between two equally optimal states without becoming worse.
+
+\begin{lstlisting}[caption={Book~II (380d--381c): Exposing \texttt{UniqueBestState} in \texttt{Politeia/Book02/CityAndTheology.lean}.},label={lst:immutability}]
+def UniqueBestState {State : Type} (B : ImmutabilityBase State) : Prop :=
+  forall s1 s2, B.IsBest s1 -> B.IsBest s2 -> s1 = s2
+
+inductive TwoBestStates where | bestA | bestB deriving DecidableEq
+
+def twoEquallyBestStatesModel : ImmutabilityBase TwoBestStates where
+  IsBest _ := True
+  StrictlyWorse _ _ := False
+  godState := .bestA
+  GodCanChangeTo s := s = .bestB
+  god_is_best := trivial
+  non_best_is_worse _ _ _ hNotBest := hNotBest trivial
+  god_refuses_worse _ hWorse _ := hWorse
+
+theorem unique_best_state_not_derivable :
+    ~ UniqueBestState twoEquallyBestStatesModel := by
+  intro hUniq; have h := hUniq .bestA .bestB trivial trivial; cases h
+\end{lstlisting}
+
+% ==============================================================================
+\section{Book-by-Book Formalization and Counter-Model Catalog}
+\label{sec:books}
+% ==============================================================================
+
+Table~\ref{tab:overview} summarizes all ten books of the formalized corpus, with exact module counts, line counts, theorem counts, tagged hidden assumptions, and concrete finite counter-models verified in Lean~4.37.0.
+
+\begin{table}[htbp]
+\centering
+\caption{Quantitative summary of \textbf{Lean For \textit{Πολιτεία}} across Books~I--X (verified via \texttt{lake build} and \texttt{scripts/audit\_axioms.py}).}
+\label{tab:overview}
+\small
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{Book} & \textbf{Stephanus} & \textbf{Modules} & \textbf{LOC} & \textbf{Theorems} & \textbf{Hidden Tags} & \textbf{Models} \\
+\midrule
+Book I   & 331c--354a & 3 & 550 & 20 & 7 & 5 \\
+Book II  & 357a--383c & 2 & 395 & 13 & 4 & 5 \\
+Book III & 386a--417b & 2 & 332 & 13 & 4 & 5 \\
+Book IV  & 419a--445e & 2 & 648 & 20 & 4 & 4 \\
+Book V   & 449a--480a & 2 & 406 & 11 & 5 & 5 \\
+Book VI  & 484a--511e & 2 & 669 & 20 & 4 & 5 \\
+Book VII & 514a--541b & 2 & 427 & 14 & 4 & 5 \\
+Book VIII & 543a--569c & 1 & 475 & 24 & 4 & 3 \\
+Book IX  & 571a--592b & 1 & 633 & 17 & 7 & 7 \\
+Book X   & 595a--621d & 1 & 422 & 21 & 4 & 4 \\
+\midrule
+\textbf{Total} & \textbf{331c--621d} & \textbf{18} & \textbf{4,957} & \textbf{173} & \textbf{47} & \textbf{48} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Books I--III: Elenchus, Glaucon's Challenge, and Political Education}
+
+\paragraph{Book I (331c--354a; 3 modules, 20 theorems).}
+We formalize all seven dialectical stages across \texttt{CephalusPolemarchus.lean}, \texttt{Thrasymachus.lean}, and \texttt{PleonexiaAndRobbers.lean}. Three refutations compile as strictly valid \textit{reductio}s with zero hidden bridges: Cephalus's debt-return definition (\texttt{cephalus\_refuted}, 331c), Polemarchus's unrevised ``seeming friend'' rule (\texttt{polemarchus\_seeming\_refuted}, 334d), and Thrasymachus's initial infallibility trap (\texttt{stage1\_inconsistent}, 339e). In contrast, four Socratic counter-arguments require explicit hidden bridges refuted by finite counter-models:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Harming enemies (335b--e):} requires \texttt{HarmDegradesJustice}; refuted by \texttt{deterrentPenaltyModel}.
+  \item \textbf{Craft analogy (341c--343c):} requires \texttt{PureCraftAltruism}; refuted by Thrasymachus's own 2-entity \texttt{shepherdModel} (343b).
+  \item \textbf{Pleonexia analogy (349b--350d):} requires \texttt{SharedPatternImpliesVirtue} (undistributed middle); refuted by \texttt{arbitraryRuleFollowerModel}.
+  \item \textbf{Band of robbers (351c--352d):} total injustice genuinely paralyzes (\texttt{total\_injustice\_paralyzes}), but extending to external injustice requires \texttt{ExternalSpillsToInternal}; refuted by \texttt{selectiveRobberModel} (``honor among thieves'').
+  \item \textbf{Function (\textit{Ergon}) argument (352d--354a):} requires \texttt{EuZenBridge}; refuted by \texttt{sufferingJustManModel}.
+\end{itemize}
+
+\paragraph{Book II (357a--383c; 2 modules, 13 theorems).}
+\texttt{GlauconChallenge.lean} formalizes the tripartite classification of goods (\texttt{GoodKind}), the Ring of Gyges (358e--360d), and the reputation-stripping proof obligation (\texttt{MeetsGlauconChallenge}). Crucially, Lean exposes that Glaucon's Ring of Gyges itself begs the question: it requires \texttt{PureEgoismUnderImpunity}, refuted by \texttt{intrinsicJusticeAgentModel}. \texttt{CityAndTheology.lean} exposes \texttt{CitySoulIsomorphism} (refuted by \texttt{emergentPropertyModel}), \texttt{SpecializationBridge} (refuted by \texttt{versatileArtisanModel}), certifies \texttt{god\_causes\_no\_true\_evil} (379c) once beneficial discipline is distinguished from true evil, and uncovers \texttt{UniqueBestState} in divine immutability (381c).
+
+\paragraph{Book III (386a--417b; 2 modules, 13 theorems).}
+\texttt{MimesisAndCensorship.lean} exposes the unmediated psychological determinism behind Hades censorship (\texttt{PoetryInducesLiteralFear}, refuted by \texttt{fictionalDistancingModel}) and the mimesis ban (\texttt{MimesisInevitablyCorrupts}, refuted by \texttt{criticalActorModel}). \texttt{NobleLieAndGuardians.lean} proves that Book~III's verbal medicinal lie is formally \emph{consistent} with Book~II's ban on ``true lies in the soul'' (\texttt{noble\_lie\_consistent\_with\_book2}), but shows via \texttt{corruptRulerLieModel} that without \texttt{RulersLieOnlyForCityGood} the ruler's monopoly on deception relapses into Thrasymachean self-interest. Similarly, guardian property abolition (416a--417b) depends on \texttt{PrivatePropertyCorruptsGuardians} (refuted by \texttt{virtuousPropertyHolderModel}).
+
+\subsection{Books IV--V: Cardinal Virtues, Tripartite Soul, and Epistemology}
+
+\paragraph{Book IV (419a--445e; 2 modules, 20 theorems).}
+\texttt{FourVirtues.lean} exposes \texttt{WholeOverridesPartHappiness} (419a--421c; refuted by \texttt{partRightsConstraintModel}) and the exhaustiveness assumption in the residue argument for justice (\texttt{FourVirtuesExhaustive}, 427e--434d; refuted by \texttt{fiveVirtueCityModel}). \texttt{TripartiteSoul.lean} mechanically verifies the Principle of Opposites (436b--437a) deriving the pairwise distinctness of Reason, Spirit, and Appetite (\texttt{soul\_has\_three\_distinct\_parts}), and formalizes \emph{both} directions of Sachs's Fallacy~\cite{sachs1963fallacy}: \texttt{cold\_thief\_countermodel} refutes \texttt{PsychicHarmonyImpliesVulgarJustice}, while \texttt{conflicted\_law\_abider\_countermodel} refutes \texttt{VulgarJusticeImpliesPsychicHarmony}.
+
+\paragraph{Book V (449a--480a; 2 modules, 11 theorems).}
+\texttt{ThreeWaves.lean} formalizes women's guardianship (\texttt{SexDifferenceIrrelevantToGuarding}, counter-model \texttt{relevantSexDifferenceModel}), family abolition (encoding Aristotle's dilution objection as \texttt{dilutedKinshipModel}), and the Philosopher-King thesis (\texttt{PhilosopherKnowledgeGuaranteesGoodRule}, counter-model \texttt{obstructedPhilosopherRuleModel}). \texttt{KnowledgeAndOpinion.lean} formalizes the 476a--480a faculty--object distinction and isolates \texttt{DistinctFacultiesDisjointObjects}: without assuming distinct faculties can never share an object, \texttt{overlappingObjectsModel} allows knowledge and opinion to target the same object.
+
+\subsection{Books VI--VII: Form of the Good, Divided Line, Cave, and Dialectic}
+
+\paragraph{Book VI (484a--511e; 2 modules, 20 theorems).}
+\texttt{PhilosopherAndShip.lean} isolates \texttt{LoveOfTruthEntailsAllMoralVirtues} (refuted by \texttt{greedyCowardlyScholarModel}) and \texttt{PoliticalRuleIsPureTechne} in the Ship of State (refuted by \texttt{pluralistPolisModel}). \texttt{SunAndDividedLine.lean} verifies the valid circularity refutations of ``Good = Knowledge'' and ``Good = Pleasure'' (\texttt{good\_is\_not\_knowledge}, \texttt{good\_is\_not\_pleasure}, 505b--c), exposes \texttt{SingleUnifyingSourceOfTruthAndBeing} in the Sun analogy (\texttt{pluralSourcesModel}), establishes the strict hierarchy of the four Divided Line states (\texttt{eikasia}, \texttt{pistis}, \texttt{dianoia}, \texttt{noesis}), and exposes \texttt{UnhypotheticalFirstPrincipleExists} via both \texttt{coherentistCycleModel} and \texttt{infiniteRegressModel}.
+
+\paragraph{Book VII (514a--541b; 2 modules, 14 theorems).}
+\texttt{CaveAndReturn.lean} formalizes educational turning (\texttt{TurningTowardGoodGuaranteesVision}, counter-model \texttt{dazzlingLightModel}) and proves a sharp internal inconsistency at 519c--521b: \texttt{justice\_and\_immediate\_maximization\_incompatible} shows that if contemplation is strictly happier than ruling while justice requires philosophers to return and rule, justice cannot simultaneously maximize immediate personal happiness unless bridged by \texttt{CivicDebtOverridesPersonalContemplation} or \texttt{ReturnMaximizesAdmissibleHappiness}. \texttt{CurriculumAndDialectic.lean} formalizes the ``summoners'' argument (523a--525a), exposing \texttt{SensoryContradictionLeadsToForms} via \texttt{relationalSizeModel}, and isolates \texttt{TrueKnowledgeRequiresUnassumedFoundation} in the critique of mathematics (\texttt{axiomaticMathematicsModel}).
+
+\subsection{Books VIII--X: Regime Decay, Happiness Proofs, and Immortality}
+
+\paragraph{Book VIII (543a--569c; 1 module, 24 theorems).}
+\texttt{DecayAndRegimes.lean} establishes the bijective rank isomorphism between the five regimes (\texttt{aristocracy}, \texttt{timocracy}, \texttt{oligarchy}, \texttt{democracy}, \texttt{tyranny}) and five dominant soul drives, proves strict rank monotonicity along decay paths (\texttt{decayPath\_strictly\_increases\_rank}), and exposes three hidden bridges: \texttt{GeneratedPoliticalOrderNecessarilyDecays} (\texttt{selfCorrectingCityModel}), \texttt{WealthInequalityPreventsSolidarity} (\texttt{solidarityCommercialRepublicModel}), and \texttt{ExtremeFreedomNecessarilyYieldsTyranny} (\texttt{constitutionalDemocracyModel}).
+
+\paragraph{Book IX (571a--592b; 1 module, 17 theorems).}
+\texttt{ThreeProofsOfHappiness.lean} formalizes all three proofs that the just life is happier than the tyrannical life: (1) tyrant's inner enslavement (\texttt{TyrannicalSoulMirrorsTyrannicalCity}, \texttt{UnhappinessFollowsInnerEnslavement}; counter-models \texttt{innerOuterDecoupledModel} and \texttt{contentedWantonModel}); (2) philosopher as supreme judge of pleasures (\texttt{PhilosopherFullyExperiencesOtherPleasures}, \texttt{NoBiasInJudgment}; counter-models \texttt{experientialAsymmetryModel} and \texttt{biasedPhilosopherModel}); (3) true vs.\ relief-illusion pleasure, including the exact arithmetic theorem \texttt{plato\_729\_calculation} ($9^3 = 729$, 587e) and \texttt{MetaphysicalRealityMeasuresPleasure} (\texttt{sensoryIntensityModel}). Finally, \texttt{book9\_closes\_glaucon\_challenge} explicitly specifies the exact bridge assumptions (\texttt{JusticeEntailsInnerHumanRule} and \texttt{InnerRuleSufficientForHappiness}) required to satisfy Book~II's \texttt{MeetsGlauconChallenge} without reputation.
+
+\paragraph{Book X (595a--621d; 1 module, 21 theorems).}
+\texttt{PoetryAndImmortality.lean} formalizes the three-bed ontological hierarchy and user--maker--imitator epistemic ranking (\texttt{ArtOnlyCopiesSensibleAppearances}, counter-model \texttt{abstractArtModel}), the famous proof of the immortality of the soul (608c--611a), and the Myth of Er (612a--621d). For immortality, Lean cleanly isolates \texttt{OnlyProperEvilCanDestroy} and \texttt{MoralViceIsOnlyProperEvilOfSoul}: dropping the former yields \texttt{externalDestructionModel} (an entity immune to its own proper evil yet destroyed by an external cause), while dropping the latter yields \texttt{constitutiveDestructionModel}. For the Myth of Er's maxim ``the blame is his who chooses; God is blameless'' (617e), Lean isolates \texttt{FreeChoiceWithoutPriorDeterminism} via \texttt{determinedLifeChoiceModel}.
+
+% ==============================================================================
+\section{Cross-Book Structural Findings and Quantitative Evaluation}
+\label{sec:eval}
+% ==============================================================================
+
+\subsection{Kernel Audit and Performance}
+
+Running \texttt{lake build} and \texttt{python3 scripts/audit\_axioms.py} on Lean~4.37.0 (Windows x64, 32~GB RAM, 41 Lake build jobs) yields:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Compilation:} 18/18 Lean modules and the root \texttt{Politeia} target build cleanly with zero errors and zero warnings (typical per-module compile time: 400--680~ms).
+  \item \textbf{Axiom Audit:} 173/173 theorems verified; \textbf{167} report \texttt{does not depend on any axioms} (purely constructive intuitionistic logic), \textbf{6} depend solely on standard Lean core axioms (\texttt{propext}, \texttt{Classical.choice}), \textbf{0} depend on \texttt{sorryAx}, and \textbf{0} depend on custom global axioms.
+\end{itemize}
+
+\subsection{Four Cross-Book Logical Arcs}
+
+Distilling all ten books in a single unified codebase reveals structural connections that are easy to miss when reading books in isolation:
+
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{The \textit{εὖ ζῆν} $\to$ Glaucon $\to$ Book IX Closure Arc:} In Book~I (354a), Thrasymachus concedes before catching \texttt{EuZenBridge}. Book~II (361b--d) turns our exact Book~I counter-model (\texttt{sufferingJustManModel}) into the formal specification \texttt{MeetsGlauconChallenge}. Book~IX (\texttt{book9\_closes\_glaucon\_challenge}) discharges that specification—not unconditionally, but modulo two explicit psychological-metaphysical bridges (\texttt{JusticeEntailsInnerHumanRule} and \texttt{InnerRuleSufficientForHappiness}).
+  \item \textbf{The Thrasymachean Relapse Arc (Book I $\leftrightarrow$ Book III):} Book~I defeats Thrasymachus's ``advantage of the stronger'' only by assuming \texttt{PureCraftAltruism}. Yet Book~III grants rulers an exclusive monopoly on the Noble Lie (414b--c). Our counter-model \texttt{corruptRulerLieModel} demonstrates that without an equally strong benevolence axiom (\texttt{RulersLieOnlyForCityGood}), the Kallipolis's deception privilege collapses back into Thrasymacheanism.
+  \item \textbf{The Dual-Justice Tension (Book IV $\leftrightarrow$ Book VII):} Book~IV's bidirectional Sachs gap separates psychic harmony from civic/vulgar duty; Book~VII's \texttt{justice\_and\_immediate\_maximization\_incompatible} reveals the exact same structural fault line at the summit of the dialogue, where civic justice commands philosophers to sacrifice superior contemplative happiness.
+  \item \textbf{Recurring Uniqueness and Closure Assumptions:} Across metaphysics and theology, Plato repeatedly moves from an existential or comparative premise to a unique absolute without stating the required order-theoretic closure—specifically \texttt{UniqueBestState} (Book~II, 381c), \texttt{FourVirtuesExhaustive} (Book~IV, 428a), \texttt{SingleUnifyingSourceOfTruthAndBeing} and \texttt{UnhypotheticalFirstPrincipleExists} (Book~VI, 509b--511b), and \texttt{OnlyProperEvilCanDestroy} (Book~X, 609a).
+\end{enumerate}
+
+% ==============================================================================
+\section{Limitations, Threats to Validity, and Future Work}
+\label{sec:limits}
+% ==============================================================================
+
+\paragraph{The Trust Boundary of Encoding Fidelity.}
+As in all formal philosophy, the Lean kernel certifies the validity of derivations \emph{given} our formalization; it cannot mechanically certify that a formal \texttt{structure} captures the sole historically faithful reading of Plato's Greek. We mitigate this threat by (i) citing Stephanus page numbers on every field, (ii) keeping structures minimal so hidden assumptions are forced into the open rather than smuggled in, and (iii) publishing all code and per-book notes openly for scholarly critique.
+
+\paragraph{Expressive Scope.}
+Our current formalization uses constructive first-order and higher-order predicates in core Lean~4 rather than explicit Kripke-frame modal or deontic logics. Certain passages—such as modal necessity in Book~V's ontology of Forms (477a--479d) or deontic obligations in Book~VII's cave return—could be further refined by layering an explicit modal semantics (as Nakamura~\cite{nakamura2026spinoza} does with S5 Kripke frames for Spinoza).
+
+\paragraph{Future Work.}
+Three natural extensions follow from this corpus: (1) integrating automated finite model finders such as Vampire or Z3 to search systematically for alternative minimal counter-models; (2) adding fine-grained Greek--English--Chinese parallel textual anchors linked directly to Stephanus line numbers; and (3) applying the same zero-axiom rhetoric distillation pipeline to Aristotle's \textit{Nicomachean Ethics} and Descartes's \textit{Meditations}.
+
+% ==============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% ==============================================================================
+
+We have presented \textbf{Lean For \textit{Πολιτεία}}, the first complete, kernel-verified Lean~4 formalization of Plato's \textit{Republic} (Books~I--X). By replacing global axioms with \texttt{structure}-packaged premises and pairing every hidden bridge with a machine-checked finite counter-model, our corpus distills 2,400-year-old dialectical rhetoric into 173 audited theorems and 48 counter-models with zero \texttt{sorry}s and zero Mathlib overhead. The result is neither a dismissal nor a vindication of Plato, but an exact, auditable logical map of what the \textit{Republic} genuinely proves, what it quietly assumes, and where its deepest philosophical tensions reside.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

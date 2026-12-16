@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: "Lean For Πολιτεία: Machine-Checked Rhetoric Distillation and Counter-Model Analysis of Plato's Republic in Lean 4"
+message: "If you use this formalization or accompanying paper, please cite it as below."
+type: software
+authors:
+  - name: "Ants (LongLongSol)"
+repository-code: "https://github.com/LongLongSol/Lean-For-Politeia"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-16"
+keywords:
+  - Lean 4
+  - formal philosophy
+  - Plato
+  - Republic
+  - theorem proving
+  - counter-models
