@@ -13,7 +13,7 @@
 
 所有模块均不使用全局 `axiom`、不使用 `sorry`，仅依赖 Lean 4 核心库（不引入 Mathlib）。
 
-## 当前进度（第一至四卷）
+## 当前进度（第一至五卷）
 
 - **第一卷（331c–354a）**：克法洛斯、玻勒马霍斯与色拉叙马霍斯完整交锋
   - 代码：[CephalusPolemarchus.lean](Politeia/Book01/CephalusPolemarchus.lean)、[Thrasymachus.lean](Politeia/Book01/Thrasymachus.lean)、[PleonexiaAndRobbers.lean](Politeia/Book01/PleonexiaAndRobbers.lean)
@@ -27,6 +27,9 @@
 - **第四卷（419a–445e）**：城邦四德、非矛盾律与灵魂三分
   - 代码：[FourVirtues.lean](Politeia/Book04/FourVirtues.lean)、[TripartiteSoul.lean](Politeia/Book04/TripartiteSoul.lean)
   - 笔记：[Notes/Book04.md](Notes/Book04.md)
+- **第五卷（449a–480a）**：三次浪潮与知识、意见、无知的区分
+  - 代码：[ThreeWaves.lean](Politeia/Book05/ThreeWaves.lean)、[KnowledgeAndOpinion.lean](Politeia/Book05/KnowledgeAndOpinion.lean)
+  - 笔记：[Notes/Book05.md](Notes/Book05.md)
 
 ## 构建与核验
 

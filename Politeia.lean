@@ -7,3 +7,5 @@ import Politeia.Book03.MimesisAndCensorship
 import Politeia.Book03.NobleLieAndGuardians
 import Politeia.Book04.FourVirtues
 import Politeia.Book04.TripartiteSoul
+import Politeia.Book05.ThreeWaves
+import Politeia.Book05.KnowledgeAndOpinion
