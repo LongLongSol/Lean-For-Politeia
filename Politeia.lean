@@ -14,3 +14,4 @@ import Politeia.Book06.SunAndDividedLine
 import Politeia.Book07.CaveAndReturn
 import Politeia.Book07.CurriculumAndDialectic
 import Politeia.Book08.DecayAndRegimes
+import Politeia.Book09.ThreeProofsOfHappiness
