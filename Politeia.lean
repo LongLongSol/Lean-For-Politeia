@@ -15,3 +15,4 @@ import Politeia.Book07.CaveAndReturn
 import Politeia.Book07.CurriculumAndDialectic
 import Politeia.Book08.DecayAndRegimes
 import Politeia.Book09.ThreeProofsOfHappiness
+import Politeia.Book10.PoetryAndImmortality

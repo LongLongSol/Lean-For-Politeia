@@ -13,7 +13,7 @@
 
 所有模块均不使用全局 `axiom`、不使用 `sorry`，仅依赖 Lean 4 核心库（不引入 Mathlib）。
 
-## 当前进度（第一至九卷）
+## 当前进度（全书第一至十卷完结）
 
 - **第一卷（331c–354a）**：克法洛斯、玻勒马霍斯与色拉叙马霍斯完整交锋
   - 代码：[CephalusPolemarchus.lean](Politeia/Book01/CephalusPolemarchus.lean)、[Thrasymachus.lean](Politeia/Book01/Thrasymachus.lean)、[PleonexiaAndRobbers.lean](Politeia/Book01/PleonexiaAndRobbers.lean)
@@ -42,6 +42,9 @@
 - **第九卷（571a–592b）**：三重幸福证明与格劳孔挑战闭环
   - 代码：[ThreeProofsOfHappiness.lean](Politeia/Book09/ThreeProofsOfHappiness.lean)
   - 笔记：[Notes/Book09.md](Notes/Book09.md)
+- **第十卷（595a–621d）**：三张床、灵魂不朽证明与厄尔神话
+  - 代码：[PoetryAndImmortality.lean](Politeia/Book10/PoetryAndImmortality.lean)
+  - 笔记：[Notes/Book10.md](Notes/Book10.md)
 
 ## 构建与核验
 
