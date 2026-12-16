@@ -5,3 +5,5 @@ import Politeia.Book02.GlauconChallenge
 import Politeia.Book02.CityAndTheology
 import Politeia.Book03.MimesisAndCensorship
 import Politeia.Book03.NobleLieAndGuardians
+import Politeia.Book04.FourVirtues
+import Politeia.Book04.TripartiteSoul
