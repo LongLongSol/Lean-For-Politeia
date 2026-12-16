@@ -5,7 +5,7 @@
 - [Thrasymachus.lean](../Politeia/Book01/Thrasymachus.lean)（338c–343c，352d–354a）
 - [PleonexiaAndRobbers.lean](../Politeia/Book01/PleonexiaAndRobbers.lean)（349b–352d）
 
-第一卷共推进三轮定义与七段核心论证。按 Lean 4 核验结果，其中三段是严格严密的归谬，四段藏有必须显式补全的隐含假设或词义滑动。
+第一卷共推进三轮定义与八段核心论证。按 Lean 4 核验结果，其中三段是严格严密的归谬，五段藏有必须显式补全的隐含假设或词义滑动。
 
 ---
 

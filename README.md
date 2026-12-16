@@ -8,7 +8,7 @@
 
 ## Highlights
 
-- **Full-Text Coverage (Books I–X, 331c–621d):** 10 books, 18 Lean 4 modules, 4,957 lines of Lean 4 code, **173 machine-checked theorems**, 47 tagged hidden assumptions, and 48 finite counter-models.
+- **Full-Text Coverage (Books I–X, 331c–621d):** 10 books, 18 Lean 4 modules, 4,957 lines of Lean 4 code, **173 machine-checked theorems**, **45 explicit hidden-assumption bridges**, and **48 concrete models** (44 finite counter-models, 1 infinite regress counter-model over `Nat`, and 3 finite consistency witnesses).
 - **Zero `sorry`, Zero Global `axiom`, Zero Mathlib:** Pure Lean 4 core library (`v4.37.0`). Every premise is packaged into an explicit `structure`; 167/173 theorems are purely constructive (zero axioms), and 6/173 use only standard Lean core axioms (`[propext, Classical.choice]`).
 - **Bidirectional Formal Analysis:** For every hidden assumption or equivocation exposed by Lean's type checker, we prove both:
   1. **Forward derivation:** the classical conclusion holds once the hidden bridge is explicitly granted.
@@ -72,7 +72,7 @@ Requires [elan](https://github.com/leanprover/elan) (automatically installs `lea
 
 ```bash
 lake build
-python3 scripts/audit_axioms.py
+python3 scripts/audit_axioms.py --verbose
 ```
 
 Expected output:
@@ -83,7 +83,7 @@ Audited 173/173 theorems: 167 pure zero-axiom, 6 standard-core-only, 0 violation
 
 ### 2. Compile the Paper
 
-Requires [Tectonic](https://tectonic-typesetting.github.io/) (or XeLaTeX + BibTeX):
+Uses open-source TeX Live fonts (`Libertinus Serif`, `Libertinus Sans`, `Libertinus Mono`) with full polytonic Greek support—no proprietary OS fonts required. Compile with [Tectonic](https://tectonic-typesetting.github.io/) (or XeLaTeX + BibTeX):
 
 ```bash
 tectonic Paper/main.tex
