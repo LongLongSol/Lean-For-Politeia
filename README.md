@@ -1,8 +1,10 @@
 # Lean For Πολιτεία
 
-**Machine-Checked Rhetoric Distillation and Finite Counter-Model Analysis of Plato's *Republic* (Books I–X) in Lean 4.**
+[![Lean 4 CI](https://github.com/LongLongSol/Lean-For-Politeia/actions/workflows/ci.yml/badge.svg)](https://github.com/LongLongSol/Lean-For-Politeia/actions/workflows/ci.yml)
 
-用 Lean 4 对柏拉图《理想国》（*Πολιτεία*，全十卷 331c–621d）进行形式化推理蒸馏：剥离修辞与类比，保留严格论证骨架、显式前提、被迫补全的隐含假设，以及去掉隐含假设后经机器核验的有限反模型。
+**Machine-Checked Rhetoric Distillation and Counter-Model Analysis of Plato's *Republic* (Books I–X) in Lean 4.**
+
+用 Lean 4 对柏拉图《理想国》（*Πολιτεία*，全十卷 331c–621d）进行形式化推理蒸馏：剥离修辞与类比，保留严格论证骨架、显式前提、被迫补全的隐含假设，以及去掉隐含假设后经机器核验的具体反模型。
 
 ---
 
@@ -23,6 +25,8 @@
 
 ```text
 Lean-For-Politeia/
+├── .github/
+│   └── workflows/ci.yml          # GitHub Actions: lake build + axiom audit
 ├── Politeia.lean                 # Root module re-exporting all 18 chapter modules
 ├── Politeia/
 │   ├── Book01/                   # 331c–354a: Cephalus, Polemarchus, Thrasymachus

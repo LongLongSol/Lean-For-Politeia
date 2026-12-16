@@ -8,6 +8,7 @@
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage{listings}
+\PassOptionsToPackage{obeyspaces}{url}
 \usepackage{xurl}
 \usepackage{hyperref}
 
@@ -50,7 +51,7 @@
   xrightmargin=0.6em,
   aboveskip=0.8em,
   belowskip=0.8em,
-  literate={→}{{$\to$}}1 {∀}{{$\forall$}}1 {¬}{{$\neg$}}1 {₁}{{$_1$}}1 {₂}{{$_2$}}1
+  literate={→}{{$\to$}}1 {∀}{{$\forall$}}1 {¬}{{$\neg$}}1 {s₁}{{s$_1$}}2 {s₂}{{s$_2$}}2
 }
 
 \newtheorem{principle}{Methodological Principle}
@@ -143,7 +144,7 @@ Every argument's explicit premises are packaged into a Lean \id{structure} param
 \end{principle}
 
 \begin{principle}[Explicit Premise vs.\ Hidden Bridge Separation]
-Every field inside a base \id{structure} is tagged with its Stephanus page reference and \id{[EXPLICIT]}. Whenever Lean's kernel rejects a derivation from the base \id{structure} alone, the minimal missing premise is extracted as a standalone \id{Prop} definition tagged \id{[HIDDEN ASSUMPTION <Stephanus>]}.
+Every field inside a base \id{structure} is tagged with its Stephanus page reference and \id{[EXPLICIT]}. Whenever Lean's kernel rejects a derivation from the base \id{structure} alone, the minimal missing premise is extracted as a standalone \id{Prop} definition tagged \texttt{\small [HIDDEN ASSUMPTION <Stephanus>]}.
 \end{principle}
 
 \begin{principle}[Bidirectional Verification via Concrete Counter-Models]
@@ -166,7 +167,7 @@ All 18 modules compile strictly against the Lean~4.37.0 core library with zero e
 
 Listing~\ref{lst:euzen} illustrates Principle~4 on Book~I's closing \textit{Ergon} argument (352d--354a). Separating \id{LivesEthically} from \id{IsHappy} exposes \id{EuZenBridge}; omitting it admits a one-element counter-model (\id{sufferingJustManModel}) anticipating Glaucon's Book~II thought experiment.
 
-\begin{lstlisting}[caption={Book~I (352d--354a): Exposing the \textit{εὖ ζῆν} equivocation in \id{Politeia/Book01/Thrasymachus.lean}.},label={lst:euzen}]
+\begin{lstlisting}[caption={Book~I (352d--354a): Exposing the \textit{εὖ ζῆν} equivocation (\texttt{\small Book01/Thrasymachus.lean}).},label={lst:euzen}]
 structure ErgonBase (Soul : Type) where
   IsJust : Soul → Prop
   HasProperVirtue : Soul → Prop
@@ -197,9 +198,9 @@ theorem stage3_bridge_not_derivable : ¬ EuZenBridge sufferingJustManModel := by
 
 Listing~\ref{lst:immutability} shows an unexpected order-theoretic gap uncovered in Book~II's divine immutability proof (380d--381c). Socrates argues that because God is in the best state and will never willingly change to a worse state, God never changes state at all. Lean's kernel immediately reveals that this requires \id{UniqueBestState}: without uniqueness at the top of the value ordering, a two-state counter-model (\id{twoEquallyBestStatesModel}) permits God to transition between two equally optimal states without becoming worse.
 
-\begin{lstlisting}[caption={Book~II (380d--381c): Exposing \id{UniqueBestState} in \id{Politeia/Book02/CityAndTheology.lean}.},label={lst:immutability}]
+\begin{lstlisting}[caption={Book~II (380d--381c): Exposing \texttt{\small UniqueBestState} (\texttt{\small Book02/CityAndTheology.lean}).},label={lst:immutability}]
 def UniqueBestState {State : Type} (B : ImmutabilityBase State) : Prop :=
-  ∀ s₁ s₂, B.IsBest s₁ → B.IsBest s₂ → s₁ = s₂
+  ∀ s1 s2, B.IsBest s1 → B.IsBest s2 → s1 = s2
 
 inductive TwoBestStates where | bestA | bestB deriving DecidableEq
 
@@ -226,7 +227,7 @@ Table~\ref{tab:overview} summarizes all ten books of the formalized corpus, with
 
 \begin{table}[htbp]
 \centering
-\caption{Quantitative summary of \textbf{Lean For \textit{Πολιτεία}} across Books~I--X (verified via \id{lake build} and \id{scripts/audit_axioms.py}). The 48 concrete models comprise 44 finite counter-models, 1 infinite regress counter-model over \id{Nat} (Book~VI), and 3 finite consistency witnesses (Books~III, IV, and VII).}
+\caption{Quantitative summary of \textbf{Lean For \textit{Πολιτεία}} across Books~I--X (verified via \texttt{\small lake build} and \id{scripts/audit_axioms.py}). The 48 concrete models comprise 44 finite counter-models, 1 infinite regress counter-model over \id{Nat} (Book~VI), and 3 finite consistency witnesses (Books~III, IV, and VII).}
 \label{tab:overview}
 \small
 \begin{tabular}{@{}llrrrrr@{}}
@@ -325,10 +326,10 @@ We formalize all eight core dialectical stages across \id{CephalusPolemarchus.le
 
 \subsection{Kernel Audit and Empirical Transparency}
 
-Running \id{lake build} and \id{python3 scripts/audit_axioms.py --verbose} on Lean~4.37.0 (Windows x64, 32~GB RAM, 41 Lake build jobs) yields:
+Running \texttt{\small lake build} and \texttt{\small python3 scripts/audit\_axioms.py --verbose} on Lean~4.37.0 (Windows x64, 32~GB RAM, 41 Lake build jobs) yields:
 \begin{itemize}[leftmargin=1.5em]
   \item \textbf{Compilation:} 18/18 Lean modules and the root \id{Politeia} target build cleanly with zero errors and zero warnings (typical per-module compile time: 400--680~ms).
-  \item \textbf{Axiom Audit:} 173/173 theorems verified; \textbf{167} report \id{does not depend on any axioms} (purely constructive intuitionistic logic), \textbf{6} depend solely on standard Lean core axioms (\id{propext}, \id{Classical.choice}), \textbf{0} depend on \id{sorryAx}, and \textbf{0} depend on custom global axioms.
+  \item \textbf{Axiom Audit:} 173/173 theorems verified; \textbf{167} report \texttt{\small does not depend on any axioms} (purely constructive intuitionistic logic), \textbf{6} depend solely on standard Lean core axioms (\id{propext}, \id{Classical.choice}), \textbf{0} depend on \id{sorryAx}, and \textbf{0} depend on custom global axioms.
 \end{itemize}
 
 For full empirical transparency, Table~\ref{tab:coreaxioms} lists all six non-constructive theorems. Every one of them is a finite counter-model refutation where Lean's \id{simp}/\id{decide} or propositional-extensionality helper discharges a negated universal or existential statement; none introduces any substantive philosophical axiom.
@@ -372,7 +373,7 @@ Distilling all ten books in a single unified codebase reveals structural connect
 As in all formal philosophy, the Lean kernel certifies the validity of derivations \emph{given} our formalization; it cannot mechanically certify that a formal \id{structure} captures the sole historically faithful reading of Plato's Greek. We mitigate this threat by (i) citing Stephanus page numbers on every field, (ii) keeping structures minimal so hidden assumptions are forced into the open rather than smuggled in, and (iii) publishing all code and per-book notes openly for scholarly critique.
 
 \paragraph{Non-Vacuity of Minimal Counter-Models.}
-Many of our counter-models use the one-element domain \id{Unit} (e.g., \id{sufferingJustManModel}). A natural objection is that minimal domains might satisfy universal premises vacuously. We guard against degenerate vacuous models in two ways: first, \id{Unit} is strictly non-empty, and every counter-model explicitly witnesses the antecedent predicates as \id{True} (e.g., \id{IsJust ()}, \id{HasProperVirtue ()}, and \id{LivesEthically ()} all hold while \id{IsHappy ()} is \id{False}), so the universal implications fire non-vacuously on a concrete inhabitant; second, whenever an argument involves distinct roles, cardinality, or order uniqueness, we escalate to multi-element \id{inductive} domains—such as the 2-entity \id{shepherdModel} (Book~I), \id{twoEquallyBestStatesModel} (Book~II), \id{fiveVirtueCityModel} (Book~IV), and the \id{Nat}-indexed \id{infiniteRegressModel} (Book~VI)—to witness genuine relational separation.
+Many of our counter-models use the one-element domain \id{Unit} (e.g., \id{sufferingJustManModel}). A natural objection is that minimal domains might satisfy universal premises vacuously. We guard against degenerate vacuous models in two ways: first, \id{Unit} is strictly non-empty, and every counter-model explicitly witnesses the antecedent predicates as \id{True} (e.g., \texttt{\small IsJust ()}, \texttt{\small HasProperVirtue ()}, and \texttt{\small LivesEthically ()} all hold while \texttt{\small IsHappy ()} is \id{False}), so the universal implications fire non-vacuously on a concrete inhabitant; second, whenever an argument involves distinct roles, cardinality, or order uniqueness, we escalate to multi-element \id{inductive} domains—such as the 2-entity \id{shepherdModel} (Book~I), \id{twoEquallyBestStatesModel} (Book~II), \id{fiveVirtueCityModel} (Book~IV), and the \id{Nat}-indexed \id{infiniteRegressModel} (Book~VI)—to witness genuine relational separation.
 
 \paragraph{Expressive Scope.}
 Our current formalization uses constructive first-order and higher-order predicates in core Lean~4 rather than explicit Kripke-frame modal or deontic logics. Certain passages—such as modal necessity in Book~V's ontology of Forms (477a--479d) or deontic obligations in Book~VII's cave return—could be further refined by layering an explicit modal semantics (as Nakamura~\cite{nakamura2026spinoza} does with S5 Kripke frames for Spinoza).
