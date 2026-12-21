@@ -2,92 +2,92 @@
 
 [![Lean 4 CI](https://github.com/LongLongSol/Lean-For-Politeia/actions/workflows/ci.yml/badge.svg)](https://github.com/LongLongSol/Lean-For-Politeia/actions/workflows/ci.yml)
 
-**Machine-Checked Rhetoric Distillation and Counter-Model Analysis of Plato's *Republic* (Books I–X) in Lean 4.**
+**用 Lean 4 对柏拉图《理想国》（*Πολιτεία*，全十卷 331c–621d）进行机器核验的修辞蒸馏与具体反模型分析。**
 
-用 Lean 4 对柏拉图《理想国》（*Πολιτεία*，全十卷 331c–621d）进行形式化推理蒸馏：剥离修辞与类比，保留严格论证骨架、显式前提、被迫补全的隐含假设，以及去掉隐含假设后经机器核验的具体反模型。
-
----
-
-## Highlights
-
-- **Full-Text Coverage (Books I–X, 331c–621d):** 10 books, 18 Lean 4 modules, 4,957 lines of Lean 4 code, **173 machine-checked theorems**, **45 explicit hidden-assumption bridges**, and **48 concrete models** (44 finite counter-models, 1 infinite regress counter-model over `Nat`, and 3 finite consistency witnesses).
-- **Zero `sorry`, Zero Global `axiom`, Zero Mathlib:** Pure Lean 4 core library (`v4.37.0`). Every premise is packaged into an explicit `structure`; 167/173 theorems are purely constructive (zero axioms), and 6/173 use only standard Lean core axioms (`[propext, Classical.choice]`).
-- **Bidirectional Formal Analysis:** For every hidden assumption or equivocation exposed by Lean's type checker, we prove both:
-  1. **Forward derivation:** the classical conclusion holds once the hidden bridge is explicitly granted.
-  2. **Independence via finite counter-model:** a concrete finite `inductive` or `Unit` model satisfies all stated premises while falsifying both the hidden bridge and the conclusion.
-- **Accompanying Academic Paper & Bilingual Notes:**
-  - Full LaTeX paper (survey, background, methodology, 10-book catalog, quantitative audit, bibliography): [Paper/main.tex](Paper/main.tex) | [Paper/references.bib](Paper/references.bib) | [Paper/main.pdf](Paper/main.pdf)
-  - Per-book Chinese distillation notes: [Notes/Book01.md](Notes/Book01.md) through [Notes/Book10.md](Notes/Book10.md)
+剥离修辞、比喻与戏剧性铺陈，只保留严格论证骨架、显式前提、为通过类型检查被迫补全的隐含假设，以及去掉这些隐含假设后经 Lean 内核核验的具体反模型。
 
 ---
 
-## Repository Structure
+## 核心亮点
+
+- **全十卷完整覆盖（331c–621d）：** 共 10 卷、18 个 Lean 4 模块、4,957 行 Lean 4 代码、**173 个经机器核验的定理**、**45 个显式隐含假设桥接**与 **48 个具体模型**（44 个有限反模型、1 个基于 `Nat` 的无限回归反模型，以及 3 个有限一致性见证模型）。
+- **零 `sorry`、零全局 `axiom`、零 Mathlib：** 仅依赖 Lean 4 核心库（`v4.37.0`）。每段论证的前提都封装进显式 `structure`；167/173 个定理为纯构造证明（零公理），6/173 个定理仅依赖 Lean 标准核心公理（`[propext, Classical.choice]`）。
+- **双向形式化分析：** 对 Lean 类型检查器暴露出的每一处隐含假设或词义滑动，都同时证明：
+  1. **正向充分性：** 显式补上隐含桥接后，原文结论可以严格推出。
+  2. **独立性与反模型：** 构造一个具体的有限 `inductive` 或 `Unit` 模型（无限回归情形使用 `Nat`），满足原文全部明说前提，同时证伪隐含桥接与结论。
+- **配套论文与逐卷笔记：**
+  - 完整英文 LaTeX 论文（含综述、背景、方法论、十卷目录、定量审计与参考文献）：[Paper/main.tex](Paper/main.tex) | [Paper/references.bib](Paper/references.bib) | [Paper/main.pdf](Paper/main.pdf)
+  - 逐卷中文蒸馏笔记：[Notes/Book01.md](Notes/Book01.md) 至 [Notes/Book10.md](Notes/Book10.md)
+
+---
+
+## 仓库结构
 
 ```text
 Lean-For-Politeia/
 ├── .github/
-│   └── workflows/ci.yml          # GitHub Actions: lake build + axiom audit
-├── Politeia.lean                 # Root module re-exporting all 18 chapter modules
+│   └── workflows/ci.yml          # GitHub Actions：自动执行 lake build 与公理审计
+├── Politeia.lean                 # 根模块，统一重导出全部 18 个章节模块
 ├── Politeia/
-│   ├── Book01/                   # 331c–354a: Cephalus, Polemarchus, Thrasymachus
-│   ├── Book02/                   # 357a–383c: Glaucon's Challenge, City Origin, Theology
-│   ├── Book03/                   # 386a–417b: Censorship, Mimesis, Noble Lie, Guardians
-│   ├── Book04/                   # 419a–445e: Four Virtues, Non-Contradiction, Tripartite Soul
-│   ├── Book05/                   # 449a–480a: Three Waves, Knowledge vs. Opinion
-│   ├── Book06/                   # 484a–511e: Philosopher Nature, Ship, Sun, Divided Line
-│   ├── Book07/                   # 514a–541b: Cave Allegory, Return Tension, Dialectic
-│   ├── Book08/                   # 543a–569c: Nuptial Number & Five-Regime Decay Chain
-│   ├── Book09/                   # 571a–592b: Three Proofs of Happiness & Glaucon Closure
-│   └── Book10/                   # 595a–621d: Three Beds, Soul Immortality, Myth of Er
-├── Notes/                        # One authoritative Chinese distillation note per book (Book01–Book10)
-├── Paper/                        # LaTeX source (main.tex, references.bib) and compiled PDF (main.pdf)
+│   ├── Book01/                   # 331c–354a：克法洛斯、玻勒马霍斯、色拉叙马霍斯
+│   ├── Book02/                   # 357a–383c：格劳孔的挑战、城邦起源与神学
+│   ├── Book03/                   # 386a–417b：审查、模仿、高贵谎言与护卫者
+│   ├── Book04/                   # 419a–445e：四主德、矛盾律与三分灵魂
+│   ├── Book05/                   # 449a–480a：三次浪潮、知识与意见
+│   ├── Book06/                   # 484a–511e：哲学家本性、城邦之舟、太阳喻与线段喻
+│   ├── Book07/                   # 514a–541b：洞穴喻、回归张力与辩证法
+│   ├── Book08/                   # 543a–569c：婚姻数与五种政体蜕变链
+│   ├── Book09/                   # 571a–592b：幸福三证与回应格劳孔挑战
+│   └── Book10/                   # 595a–621d：三张床、灵魂不朽与厄尔神话
+├── Notes/                        # 每卷一份权威中文蒸馏笔记（Book01–Book10）
+├── Paper/                        # LaTeX 论文源码（main.tex、references.bib）与已编译 PDF（main.pdf）
 ├── scripts/
-│   └── audit_axioms.py           # Reproducible #print axioms & zero-sorry verifier
-├── lakefile.toml                 # Lake 5.0 package manifest (zero external dependencies)
-├── lean-toolchain                # Pinned Lean 4 toolchain (leanprover/lean4:v4.37.0)
-├── CITATION.cff                  # Academic citation metadata
-└── LICENSE                       # MIT License
+│   └── audit_axioms.py           # 可复现的 #print axioms 与零 sorry 审计脚本
+├── lakefile.toml                 # Lake 5.0 包配置（零外部依赖）
+├── lean-toolchain                # 固定的 Lean 4 工具链版本（leanprover/lean4:v4.37.0）
+├── CITATION.cff                  # 学术引用元数据
+└── LICENSE                       # MIT 许可证
 ```
 
 ---
 
-## Book-by-Book Index
+## 分卷索引
 
-| Book | Stephanus | Modules | Theorems | Key Hidden Assumptions / Findings | Notes |
-|---|---|---|---|---|---|
-| **Book I** | 331c–354a | [CephalusPolemarchus](Politeia/Book01/CephalusPolemarchus.lean), [Thrasymachus](Politeia/Book01/Thrasymachus.lean), [PleonexiaAndRobbers](Politeia/Book01/PleonexiaAndRobbers.lean) | 20 | `HarmDegradesJustice`, `PureCraftAltruism`, `SharedPatternImpliesVirtue`, `ExternalSpillsToInternal`, `EuZenBridge` | [Book01.md](Notes/Book01.md) |
-| **Book II** | 357a–383c | [GlauconChallenge](Politeia/Book02/GlauconChallenge.lean), [CityAndTheology](Politeia/Book02/CityAndTheology.lean) | 13 | `PureEgoismUnderImpunity` (Gyges begs the question), `CitySoulIsomorphism`, `SpecializationBridge`, `UniqueBestState` | [Book02.md](Notes/Book02.md) |
-| **Book III** | 386a–417b | [MimesisAndCensorship](Politeia/Book03/MimesisAndCensorship.lean), [NobleLieAndGuardians](Politeia/Book03/NobleLieAndGuardians.lean) | 13 | `PoetryInducesLiteralFear`, `MimesisInevitablyCorrupts`, `RulersLieOnlyForCityGood`, `PrivatePropertyCorruptsGuardians` | [Book03.md](Notes/Book03.md) |
-| **Book IV** | 419a–445e | [FourVirtues](Politeia/Book04/FourVirtues.lean), [TripartiteSoul](Politeia/Book04/TripartiteSoul.lean) | 20 | `FourVirtuesExhaustive`, bidirectional Sachs Fallacy (`PsychicHarmonyImpliesVulgarJustice` & converse) | [Book04.md](Notes/Book04.md) |
-| **Book V** | 449a–480a | [ThreeWaves](Politeia/Book05/ThreeWaves.lean), [KnowledgeAndOpinion](Politeia/Book05/KnowledgeAndOpinion.lean) | 11 | `SexDifferenceIrrelevantToGuarding`, diluted-kinship counter-model, `DistinctFacultiesDisjointObjects` | [Book05.md](Notes/Book05.md) |
-| **Book VI** | 484a–511e | [PhilosopherAndShip](Politeia/Book06/PhilosopherAndShip.lean), [SunAndDividedLine](Politeia/Book06/SunAndDividedLine.lean) | 20 | `LoveOfTruthEntailsAllMoralVirtues`, `PoliticalRuleIsPureTechne`, `SingleUnifyingSourceOfTruthAndBeing`, `UnhypotheticalFirstPrincipleExists` | [Book06.md](Notes/Book06.md) |
-| **Book VII** | 514a–541b | [CaveAndReturn](Politeia/Book07/CaveAndReturn.lean), [CurriculumAndDialectic](Politeia/Book07/CurriculumAndDialectic.lean) | 14 | Cave-return incompatibility (`justice_and_immediate_maximization_incompatible`), `SensoryContradictionLeadsToForms`, `TrueKnowledgeRequiresUnassumedFoundation` | [Book07.md](Notes/Book07.md) |
-| **Book VIII** | 543a–569c | [DecayAndRegimes](Politeia/Book08/DecayAndRegimes.lean) | 24 | `GeneratedPoliticalOrderNecessarilyDecays`, `WealthInequalityPreventsSolidarity`, `ExtremeFreedomNecessarilyYieldsTyranny` | [Book08.md](Notes/Book08.md) |
-| **Book IX** | 571a–592b | [ThreeProofsOfHappiness](Politeia/Book09/ThreeProofsOfHappiness.lean) | 17 | `PhilosopherFullyExperiencesOtherPleasures`, `MetaphysicalRealityMeasuresPleasure`, `plato_729_calculation`, Glaucon closure | [Book09.md](Notes/Book09.md) |
-| **Book X** | 595a–621d | [PoetryAndImmortality](Politeia/Book10/PoetryAndImmortality.lean) | 21 | `ArtOnlyCopiesSensibleAppearances`, `OnlyProperEvilCanDestroy` (immortality gap), `FreeChoiceWithoutPriorDeterminism` | [Book10.md](Notes/Book10.md) |
+| 卷次 | Stephanus 页码 | Lean 模块 | 定理数 | 关键隐含假设与发现 | 中文笔记 |
+|---|---|---|---:|---|---|
+| **第一卷** | 331c–354a | [CephalusPolemarchus](Politeia/Book01/CephalusPolemarchus.lean)、[Thrasymachus](Politeia/Book01/Thrasymachus.lean)、[PleonexiaAndRobbers](Politeia/Book01/PleonexiaAndRobbers.lean) | 20 | `HarmDegradesJustice`、`PureCraftAltruism`、`SharedPatternImpliesVirtue`、`ExternalSpillsToInternal`、`EuZenBridge` | [Book01.md](Notes/Book01.md) |
+| **第二卷** | 357a–383c | [GlauconChallenge](Politeia/Book02/GlauconChallenge.lean)、[CityAndTheology](Politeia/Book02/CityAndTheology.lean) | 13 | `PureEgoismUnderImpunity`（古革斯之戒窃题）、`CitySoulIsomorphism`、`SpecializationBridge`、`UniqueBestState` | [Book02.md](Notes/Book02.md) |
+| **第三卷** | 386a–417b | [MimesisAndCensorship](Politeia/Book03/MimesisAndCensorship.lean)、[NobleLieAndGuardians](Politeia/Book03/NobleLieAndGuardians.lean) | 13 | `PoetryInducesLiteralFear`、`MimesisInevitablyCorrupts`、`RulersLieOnlyForCityGood`、`PrivatePropertyCorruptsGuardians` | [Book03.md](Notes/Book03.md) |
+| **第四卷** | 419a–445e | [FourVirtues](Politeia/Book04/FourVirtues.lean)、[TripartiteSoul](Politeia/Book04/TripartiteSoul.lean) | 20 | `FourVirtuesExhaustive`、双向萨克斯谬误（`PsychicHarmonyImpliesVulgarJustice` 及其逆命题） | [Book04.md](Notes/Book04.md) |
+| **第五卷** | 449a–480a | [ThreeWaves](Politeia/Book05/ThreeWaves.lean)、[KnowledgeAndOpinion](Politeia/Book05/KnowledgeAndOpinion.lean) | 11 | `SexDifferenceIrrelevantToGuarding`、亲属稀释反模型、`DistinctFacultiesDisjointObjects` | [Book05.md](Notes/Book05.md) |
+| **第六卷** | 484a–511e | [PhilosopherAndShip](Politeia/Book06/PhilosopherAndShip.lean)、[SunAndDividedLine](Politeia/Book06/SunAndDividedLine.lean) | 20 | `LoveOfTruthEntailsAllMoralVirtues`、`PoliticalRuleIsPureTechne`、`SingleUnifyingSourceOfTruthAndBeing`、`UnhypotheticalFirstPrincipleExists` | [Book06.md](Notes/Book06.md) |
+| **第七卷** | 514a–541b | [CaveAndReturn](Politeia/Book07/CaveAndReturn.lean)、[CurriculumAndDialectic](Politeia/Book07/CurriculumAndDialectic.lean) | 14 | 洞穴回归不相容性（`justice_and_immediate_maximization_incompatible`）、`SensoryContradictionLeadsToForms`、`TrueKnowledgeRequiresUnassumedFoundation` | [Book07.md](Notes/Book07.md) |
+| **第八卷** | 543a–569c | [DecayAndRegimes](Politeia/Book08/DecayAndRegimes.lean) | 24 | `GeneratedPoliticalOrderNecessarilyDecays`、`WealthInequalityPreventsSolidarity`、`ExcessTurnsToOpposite`、`ExtremeFreedomNecessarilyYieldsTyranny` | [Book08.md](Notes/Book08.md) |
+| **第九卷** | 571a–592b | [ThreeProofsOfHappiness](Politeia/Book09/ThreeProofsOfHappiness.lean) | 17 | `PhilosopherFullyExperiencesOtherPleasures`、`MetaphysicalRealityMeasuresPleasure`、`plato_729_calculation`、回应格劳孔挑战闭合 | [Book09.md](Notes/Book09.md) |
+| **第十卷** | 595a–621d | [PoetryAndImmortality](Politeia/Book10/PoetryAndImmortality.lean) | 21 | `ArtOnlyCopiesSensibleAppearances`、`OnlyProperEvilCanDestroy`（灵魂不朽缺口）、`FreeChoiceWithoutPriorDeterminism` | [Book10.md](Notes/Book10.md) |
 
 ---
 
-## Quick Start & Verification
+## 快速开始与复现验证
 
-### 1. Build and Audit the Lean 4 Formalization
+### 1. 构建并审计 Lean 4 形式化代码
 
-Requires [elan](https://github.com/leanprover/elan) (automatically installs `leanprover/lean4:v4.37.0` from `lean-toolchain`) and Python 3.10+. Because the project does not depend on Mathlib, a clean build completes in a few seconds with <500 MB RAM.
+需要安装 [elan](https://github.com/leanprover/elan)（会按 `lean-toolchain` 自动拉取 `leanprover/lean4:v4.37.0`）和 Python 3.10+。由于不依赖 Mathlib，全新构建只需数秒，内存占用低于 500 MB。
 
 ```bash
 lake build
 python3 scripts/audit_axioms.py --verbose
 ```
 
-Expected output:
+预期输出：
 
 ```text
 Audited 173/173 theorems: 167 pure zero-axiom, 6 standard-core-only, 0 violations.
 ```
 
-### 2. Compile the Paper
+### 2. 编译论文
 
-Uses open-source TeX Live fonts (`Libertinus Serif`, `Libertinus Sans`, `Libertinus Mono`) with full polytonic Greek support—no proprietary OS fonts required. Compile with [Tectonic](https://tectonic-typesetting.github.io/) (or XeLaTeX + BibTeX):
+论文使用开源 TeX Live 字体（`Libertinus Serif`、`Libertinus Sans`、`Libertinus Mono`），原生支持多音符希腊文，不依赖特定操作系统的专有字体。可使用 [Tectonic](https://tectonic-typesetting.github.io/)（或 XeLaTeX + BibTeX）编译：
 
 ```bash
 tectonic Paper/main.tex
@@ -95,6 +95,6 @@ tectonic Paper/main.tex
 
 ---
 
-## Citation & License
+## 引用与许可
 
-Released under the [MIT License](LICENSE). See [CITATION.cff](CITATION.cff) for BibTeX/CFF citation details.
+本项目采用 [MIT 许可证](LICENSE) 开源。学术引用信息见 [CITATION.cff](CITATION.cff)。
